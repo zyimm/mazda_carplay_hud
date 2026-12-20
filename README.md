@@ -96,7 +96,7 @@ sudo apt update && sudo apt install -y build-essential g++-arm-linux-gnueabihf
 1. 准备一个 **FAT32** 格式的空白 U 盘。
 2. 将固件根目录下的 **7 组 `.bin` 与 `.md5` 文件**（共 14 个文件，**切勿拷贝 `.orig` 备份文件和解压目录**）直接复制到 U 盘根目录。
 3. 启动车辆发动机（保证全程不断电），插入 U 盘。
-4. 进入悦联工厂诊断模式（长按实体按键组合），输入代码 **`99`** 并确认执行。
+4. 进入悦联工厂诊断模式（Music（音乐） + Favorite（收藏） + Mute / Audio Off（静音），一起按住 3～5 秒），输入代码 **`99`** 并确认执行。
 5. 等待 `sv.g5.j71r.update` 校验 MD5 并增量更新 `app-pkg.bin` 与 `svp.bin`，系统自动重启回到主菜单即完成。
 
 ---
