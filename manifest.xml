@@ -1,0 +1,36 @@
+<!-- Desay SV App Manifest 2.0-->
+<? xml version="1.0" encoding="utf-8"?>
+<application>
+    <!-- package infos -->
+    <infomation>
+        <id>88</id>
+        <package>sv.g5.j71r.carplayhud</package>
+        <version>1.0.0</version>
+        <build_date>2026-12-20</build_date>
+    </infomation>
+
+    <!-- activity infos -->
+    <activity>
+        <exec>bin/dummy.sh</exec>
+        <default_mode>service</default_mode>
+    </activity>
+
+    <!-- limitations -->
+    <limitation>
+        <mem_min>4</mem_min> <!-- MB -->
+        <mem_max>16</mem_max> <!-- MB -->
+        <cpu_max>5</cpu_max> <!-- % -->
+    </limitation>
+
+    <!-- support modes -->
+    <mode>
+        <name>service</name>
+        <icon>""</icon>
+        <alias>
+            <en_US>CarPlay HUD</en_US>
+            <zh_CN>CarPlay HUD</zh_CN>
+            <ja_JP>CarPlay HUD</ja_JP>
+        </alias>
+    </mode>
+
+</application>
