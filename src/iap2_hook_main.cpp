@@ -1,4 +1,11 @@
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
+__asm__(".symver dlsym,dlsym@GLIBC_2.4");
+__asm__(".symver pthread_mutex_lock,pthread_mutex_lock@GLIBC_2.4");
+__asm__(".symver pthread_mutex_unlock,pthread_mutex_unlock@GLIBC_2.4");
+
 #include <dlfcn.h>
 #include <unistd.h>
 #include <cstdio>
@@ -17,7 +24,6 @@ static Iap2NavParser g_iap2_parser;
 static bool g_is_target_process = false;
 static bool g_hud_inited = false;
 
-// 进程门控：仅在 ipodservice 进程中激活 Hook，杜绝误伤其他进程
 static bool CheckIsTargetProcess() {
     FILE* fp = fopen("/proc/self/comm", "r");
     if (!fp) return false;
@@ -33,7 +39,6 @@ static bool CheckIsTargetProcess() {
     return false;
 }
 
-// 崩溃信号保护处理器
 static void CrashSignalHandler(int sig) {
     UsbLogger::Log("CRITICAL: Caught signal %d in ipodservice HUD hook!", sig);
     signal(sig, SIG_DFL);
@@ -57,7 +62,6 @@ static void EnsureHudReady() {
     }
 }
 
-// 1. 劫持 libiAP2.so 的 MsgTab_PutIdentifers，为 param_id == 1 自动追加 0x8058 和 0x8059
 extern "C" int MsgTab_PutIdentifers(uint8_t* dst_buf, uint16_t param_id, void* msg_table) {
     typedef int (*FnOrigPutIds)(uint8_t*, uint16_t, void*);
     static FnOrigPutIds orig_fn = nullptr;
@@ -92,7 +96,6 @@ extern "C" int MsgTab_PutIdentifers(uint8_t* dst_buf, uint16_t param_id, void* m
     return written;
 }
 
-// 2. 劫持 read()：被动监听 iPhone 返回的 0x8058 (距离) 和 0x8059 (转向) 报文
 extern "C" ssize_t read(int fd, void* buf, size_t count) {
     typedef ssize_t (*FnOrigRead)(int, void*, size_t);
     static FnOrigRead orig_read = nullptr;
@@ -116,4 +119,25 @@ extern "C" ssize_t read(int fd, void* buf, size_t count) {
         }
     }
     return n;
+}
+
+// 兼容层：将 libstdc++.a 内部引用的 GLIBC_2.38 __isoc23_sscanf 桥接到老车机的 sscanf@GLIBC_2.4
+#include <cstdarg>
+__asm__(".symver old_vsscanf,vsscanf@GLIBC_2.4");
+extern "C" int old_vsscanf(const char* str, const char* format, va_list ap);
+
+extern "C" int __isoc23_sscanf(const char* str, const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    int ret = old_vsscanf(str, format, args);
+    va_end(args);
+    return ret;
+}
+
+// 兼容层：将静态库引用的 __isoc23_strtoul@GLIBC_2.38 转发到老车机的 strtoul@GLIBC_2.4
+__asm__(".symver old_strtoul,strtoul@GLIBC_2.4");
+extern "C" unsigned long old_strtoul(const char* nptr, char** endptr, int base);
+
+extern "C" unsigned long __isoc23_strtoul(const char* nptr, char** endptr, int base) {
+    return old_strtoul(nptr, endptr, base);
 }

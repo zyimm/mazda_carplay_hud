@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include <ctime>
-#include <sys/stat.h>
+#include <unistd.h>
 
 class UsbLogger {
 public:
@@ -14,14 +14,12 @@ public:
         bool found = false;
 
         for (const char* dir : usb_dirs) {
-            struct stat st;
-            if (stat(dir, &st) == 0 && S_ISDIR(st.st_mode)) {
+            if (access(dir, F_OK) == 0) {
                 snprintf(log_file, sizeof(log_file), "%s/carplay_hud_hook.log", dir);
                 found = true;
                 break;
             }
         }
-        // 未检测到外接 U 盘时直接返回，绝不写入车机 eMMC 或内存盘
         if (!found) return;
 
         FILE* fp = fopen(log_file, "a");

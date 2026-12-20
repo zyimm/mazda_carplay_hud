@@ -1,12 +1,13 @@
 CXX = arm-linux-gnueabihf-g++
 STRIP = arm-linux-gnueabihf-strip
 READELF = arm-linux-gnueabihf-readelf
+# 固件目录 需要根据实际情况修改
+SVP_LIB_DIR = ~/KD5J-31-042.1__20200410/svp/lib
 
-SVP_LIB_DIR = ~/KD5J-31-042.1__20200410/svp/lib # 原始 SVP 库目录 根据实际情况修改
-
-CXXFLAGS = -march=armv7-a -mfpu=neon -mfloat-abi=hard -O2 -Wall -fPIC -std=c++11 \
+CXXFLAGS = -march=armv7-a -mfpu=neon -mfloat-abi=hard -O2 -Wall -fPIC -std=gnu++11 \
            -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 \
-           -U_TIME_BITS -D_TIME_BITS=32 -D_FILE_OFFSET_BITS=32
+           -U_TIME_BITS -D_TIME_BITS=32 -D_FILE_OFFSET_BITS=32 \
+           -fno-builtin-snprintf -fno-builtin-sscanf
 
 LDFLAGS = -shared -L$(SVP_LIB_DIR) -Wl,-rpath=/svp/lib \
           -Wl,--allow-shlib-undefined \
