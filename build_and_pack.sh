@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ================= 配置区 =================
-FW_DIR="/KD5J-31-042.1__20200410" # 原厂固件目录
+FW_DIR="/KD5J-31-042.1__20200410-2" # 原厂固件目录
 PKG_NAME="sv.g5.j71r.carplayhud-1.0.0.pkg"
 FUNC_SCRIPT="${FW_DIR}/svp/etc/func_startstop.sh"
 BUILD_DIR="$(pwd)/build"
@@ -10,7 +10,18 @@ OUT_DIR="$(pwd)/dist_usb"  # 最终可直接拷贝进 U 盘的干净输出目录
 PKG_FILE="${BUILD_DIR}/${PKG_NAME}"
 # ==========================================
 
-echo "=== [1/6] 检查原始固件备份与环境 ==="
+# 1. 自动备份原厂镜像与启动脚本
+
+echo "=== [1/6] 自动备份原厂镜像与启动脚本 ==="
+
+if [ ! -f "${FW_DIR}/app-pkg.bin.orig" ]; then
+    cp "${FW_DIR}/app-pkg.bin" "${FW_DIR}/app-pkg.bin.orig"
+    cp "${FW_DIR}/app-pkg.bin.md5" "${FW_DIR}/app-pkg.bin.md5.orig"
+    cp "${FW_DIR}/svp.bin" "${FW_DIR}/svp.bin.orig"
+    cp "${FW_DIR}/svp.bin.md5" "${FW_DIR}/svp.bin.md5.orig"
+    cp "${FUNC_SCRIPT}" "${FUNC_SCRIPT}.orig"
+fi
+
 for orig in app-pkg.bin.orig app-pkg.bin.md5.orig svp.bin.orig svp.bin.md5.orig; do
     if [ ! -f "${FW_DIR}/${orig}" ]; then
         echo "致命错误：缺少原厂备份文件 ${FW_DIR}/${orig}，为防损坏已终止！"
